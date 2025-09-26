@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boolean Logic Gate Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e2e8f0; /* slate-200 */
+        }
+        .component-btn:hover {
+            transform: translateY(-2px);
+        }
+        .component-btn:active {
+            transform: translateY(0);
+        }
+        .status-light {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #fca5a5; /* red-300 */
+            border: 2px solid #b91c1c; /* red-700 */
+            transition: background-color 0.5s ease-in-out;
+        }
+        .status-light.on {
+            background-color: #6ee7b7; /* emerald-300 */
+            border-color: #047857; /* emerald-700 */
+            box-shadow: 0 0 10px #6ee7b7, 0 0 20px #6ee7b7;
+        }
+        #circuit-canvas {
+            background-color: #fff;
+            border-radius: 1rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+            display: block;
+        }
+        /* Custom checkbox style */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .toggle-label {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        .toggle-label input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #2196F3;
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        .gate-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: white;
+            text-align: center;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body class="bg-slate-200 min-h-screen flex items-center justify-center p-6">
+    <div class="bg-white rounded-3xl shadow-xl p-8 w-full max-w-5xl">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-gray-800 mb-2">Boolean Logic Gate Simulator</h1>
+            <p class="text-gray-500 text-lg md:text-xl">Build a chain of logic gates and observe the output!</p>
+        </header>
+
+        <main class="grid lg:grid-cols-3 gap-8">
+            <!-- Controls and Stats -->
+            <div class="lg:col-span-1 bg-slate-50 rounded-2xl p-6 shadow-inner">
+                <h2 class="text-2xl font-bold text-gray-700 mb-4">Inputs</h2>
+                <div class="flex flex-col gap-4 mb-6">
+                    <div class="toggle-container">
+                        <p class="text-gray-600 font-semibold">Input A:</p>
+                        <label class="toggle-label">
+                            <input type="checkbox" id="input-a-toggle">
+                            <span class="slider"></span>
+                        </label>
+                        <p id="input-a-status" class="font-bold text-blue-600">False</p>
+                    </div>
+                    <div class="toggle-container">
+                        <p class="text-gray-600 font-semibold">Input B:</p>
+                        <label class="toggle-label">
+                            <input type="checkbox" id="input-b-toggle">
+                            <span class="slider"></span>
+                        </label>
+                        <p id="input-b-status" class="font-bold text-blue-600">False</p>
+                    </div>
+                </div>
+
+                <h2 class="text-2xl font-bold text-gray-700 mb-4">Add Gates</h2>
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <button id="add-not-gate" class="component-btn bg-red-500 text-white font-semibold py-3 px-6 rounded-lg shadow hover:bg-red-600 transition-colors">
+                        NOT
+                    </button>
+                    <button id="add-and-gate" class="component-btn bg-yellow-500 text-white font-semibold py-3 px-6 rounded-lg shadow hover:bg-yellow-600 transition-colors">
+                        AND
+                    </button>
+                    <button id="add-or-gate" class="component-btn bg-green-500 text-white font-semibold py-3 px-6 rounded-lg shadow hover:bg-green-600 transition-colors">
+                        OR
+                    </button>
+                    <button id="add-xor-gate" class="component-btn bg-blue-500 text-white font-semibold py-3 px-6 rounded-lg shadow hover:bg-blue-600 transition-colors">
+                        XOR
+                    </button>
+                    <button id="add-nand-gate" class="component-btn bg-orange-500 text-white font-semibold py-3 px-6 rounded-lg shadow hover:bg-orange-600 transition-colors">
+                        NAND
+                    </button>
+                    <button id="add-nor-gate" class="component-btn bg-purple-500 text-white font-semibold py-3 px-6 rounded-lg shadow hover:bg-purple-600 transition-colors">
+                        NOR
+                    </button>
+                    <button id="add-xnor-gate" class="component-btn bg-pink-500 text-white font-semibold py-3 px-6 rounded-lg shadow hover:bg-pink-600 transition-colors">
+                        XNOR
+                    </button>
+                </div>
+
+                <h2 class="text-2xl font-bold text-gray-700 mb-4">Status</h2>
+                <div class="flex items-center gap-4 mb-4">
+                    <div id="status-light" class="status-light"></div>
+                    <p class="text-gray-600 text-lg">Final Output: <span id="final-output" class="font-bold">False</span></p>
+                </div>
+                
+                <div class="mt-6 flex flex-col gap-4">
+                    <button id="reset-circuit" class="bg-gray-400 text-white font-semibold py-3 px-6 rounded-lg shadow hover:bg-gray-500 transition-colors">
+                        Reset Circuit
+                    </button>
+                    <p class="text-sm text-gray-400 text-center">Observe how each gate transforms the logical state.</p>
+                </div>
+            </div>
+
+            <!-- Canvas -->
+            <div class="lg:col-span-2 relative bg-gray-50 rounded-2xl p-4 shadow-inner flex items-center justify-center">
+                <canvas id="circuit-canvas" class="w-full h-96"></canvas>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // DOM elements
+        const canvas = document.getElementById('circuit-canvas');
+        const ctx = canvas.getContext('2d');
+        const inputAToggle = document.getElementById('input-a-toggle');
+        const inputBToggle = document.getElementById('input-b-toggle');
+        const inputAStatus = document.getElementById('input-a-status');
+        const inputBStatus = document.getElementById('input-b-status');
+        const addNotGateBtn = document.getElementById('add-not-gate');
+        const addAndGateBtn = document.getElementById('add-and-gate');
+        const addOrGateBtn = document.getElementById('add-or-gate');
+        const addXorGateBtn = document.getElementById('add-xor-gate');
+        const addNandGateBtn = document.getElementById('add-nand-gate');
+        const addNorGateBtn = document.getElementById('add-nor-gate');
+        const addXnorGateBtn = document.getElementById('add-xnor-gate');
+        const resetCircuitBtn = document.getElementById('reset-circuit');
+        const finalOutputEl = document.getElementById('final-output');
+        const statusLight = document.getElementById('status-light');
+
+        // Constants
+        const GATE_WIDTH = 80;
+        const GATE_HEIGHT = 60;
+        const GATE_SPACING = 150;
+
+        // Circuit state
+        let gates = [];
+
+        // Drawing helper
+        function drawLine(fromX, fromY, toX, toY, color = '#64748b', value) {
+            ctx.beginPath();
+            ctx.moveTo(fromX, fromY);
+            ctx.lineTo(toX, toY);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            // Draw value text
+            if (value !== undefined) {
+                const midX = (fromX + toX) / 2;
+                const midY = (fromY + toY) / 2;
+                ctx.save();
+                ctx.translate(midX, midY);
+                ctx.rotate(Math.atan2(toY - fromY, toX - fromX));
+                ctx.font = '16px Inter';
+                ctx.fillStyle = color;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(value.toString().toUpperCase(), 0, -15);
+                ctx.restore();
+            }
+        }
+
+        // Gate drawing functions
+        function drawGate(x, y, type, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x - GATE_WIDTH/2, y - GATE_HEIGHT/2, GATE_WIDTH, GATE_HEIGHT);
+            ctx.strokeStyle = '#374151'; // gray-700
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x - GATE_WIDTH/2, y - GATE_HEIGHT/2, GATE_WIDTH, GATE_HEIGHT);
+
+            ctx.font = '24px Inter';
+            ctx.fillStyle = 'white';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(type, x, y);
+        }
+
+        function drawNotGate(x, y) {
+            // Triangle
+            ctx.fillStyle = '#ef4444'; // red-500
+            ctx.beginPath();
+            ctx.moveTo(x - GATE_WIDTH/2, y - GATE_HEIGHT/2);
+            ctx.lineTo(x, y);
+            ctx.lineTo(x - GATE_WIDTH/2, y + GATE_HEIGHT/2);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Circle (inverter)
+            ctx.beginPath();
+            ctx.arc(x + 10, y, 10, 0, Math.PI * 2);
+            ctx.fillStyle = '#fff';
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 3;
+            ctx.fill();
+            ctx.stroke();
+            
+            // Label
+            ctx.font = '20px Inter';
+            ctx.fillStyle = '#fff';
+            ctx.textAlign = 'center';
+            ctx.fillText('NOT', x - 10, y + 8);
+        }
+        
+        // Main rendering loop
+        function drawCircuit() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const startX = 50;
+            const startY = 150;
+            let currentOutput = inputAToggle.checked;
+            
+            // Draw initial inputs
+            ctx.font = '20px Inter';
+            ctx.fillStyle = '#1e293b';
+            ctx.textAlign = 'center';
+            ctx.fillText('Input A', startX, startY);
+            ctx.fillText('Input B', startX, startY + GATE_SPACING / 2);
+
+            // Draw each gate and connecting wires
+            gates.forEach((gate, i) => {
+                const x = startX + (i + 1) * GATE_SPACING;
+                const y = startY;
+                const prevX = startX + i * GATE_SPACING;
+                
+                let gateOutput;
+                let lineColor;
+
+                switch(gate.type) {
+                    case 'AND':
+                        gateOutput = currentOutput && inputBToggle.checked;
+                        lineColor = gateOutput ? '#22c55e' : '#b91c1c';
+                        drawGate(x, y, 'AND', '#f59e0b');
+                        drawLine(prevX + GATE_WIDTH/2, startY, x - GATE_WIDTH/2, y, lineColor, currentOutput);
+                        drawLine(prevX + GATE_WIDTH/2, startY + GATE_SPACING / 2, x - GATE_WIDTH/2, y, lineColor, inputBToggle.checked);
+                        break;
+                    case 'OR':
+                        gateOutput = currentOutput || inputBToggle.checked;
+                        lineColor = gateOutput ? '#22c55e' : '#b91c1c';
+                        drawGate(x, y, 'OR', '#10b981');
+                        drawLine(prevX + GATE_WIDTH/2, startY, x - GATE_WIDTH/2, y, lineColor, currentOutput);
+                        drawLine(prevX + GATE_WIDTH/2, startY + GATE_SPACING / 2, x - GATE_WIDTH/2, y, lineColor, inputBToggle.checked);
+                        break;
+                    case 'XOR':
+                        gateOutput = currentOutput !== inputBToggle.checked;
+                        lineColor = gateOutput ? '#22c55e' : '#b91c1c';
+                        drawGate(x, y, 'XOR', '#3b82f6');
+                        drawLine(prevX + GATE_WIDTH/2, startY, x - GATE_WIDTH/2, y, lineColor, currentOutput);
+                        drawLine(prevX + GATE_WIDTH/2, startY + GATE_SPACING / 2, x - GATE_WIDTH/2, y, lineColor, inputBToggle.checked);
+                        break;
+                    case 'NAND':
+                        gateOutput = !(currentOutput && inputBToggle.checked);
+                        lineColor = gateOutput ? '#22c55e' : '#b91c1c';
+                        drawGate(x, y, 'NAND', '#f97316');
+                        drawLine(prevX + GATE_WIDTH/2, startY, x - GATE_WIDTH/2, y, lineColor, currentOutput);
+                        drawLine(prevX + GATE_WIDTH/2, startY + GATE_SPACING / 2, x - GATE_WIDTH/2, y, lineColor, inputBToggle.checked);
+                        break;
+                    case 'NOR':
+                        gateOutput = !(currentOutput || inputBToggle.checked);
+                        lineColor = gateOutput ? '#22c55e' : '#b91c1c';
+                        drawGate(x, y, 'NOR', '#8b5cf6');
+                        drawLine(prevX + GATE_WIDTH/2, startY, x - GATE_WIDTH/2, y, lineColor, currentOutput);
+                        drawLine(prevX + GATE_WIDTH/2, startY + GATE_SPACING / 2, x - GATE_WIDTH/2, y, lineColor, inputBToggle.checked);
+                        break;
+                    case 'XNOR':
+                        gateOutput = currentOutput === inputBToggle.checked;
+                        lineColor = gateOutput ? '#22c55e' : '#b91c1c';
+                        drawGate(x, y, 'XNOR', '#ec4899');
+                        drawLine(prevX + GATE_WIDTH/2, startY, x - GATE_WIDTH/2, y, lineColor, currentOutput);
+                        drawLine(prevX + GATE_WIDTH/2, startY + GATE_SPACING / 2, x - GATE_WIDTH/2, y, lineColor, inputBToggle.checked);
+                        break;
+                    case 'NOT':
+                    default:
+                        gateOutput = !currentOutput;
+                        lineColor = gateOutput ? '#22c55e' : '#b91c1c';
+                        drawNotGate(x, y);
+                        drawLine(prevX, startY, x - GATE_WIDTH/2, y, lineColor, currentOutput);
+                        break;
+                }
+                currentOutput = gateOutput;
+            });
+
+            // Draw final output wire
+            const lastGateX = startX + gates.length * GATE_SPACING;
+            const finalWireColor = currentOutput ? '#22c55e' : '#b91c1c';
+            drawLine(lastGateX, startY, lastGateX + 50, startY, finalWireColor, currentOutput);
+
+            // Update status
+            finalOutputEl.textContent = currentOutput.toString().toUpperCase();
+            if (currentOutput) {
+                statusLight.classList.add('on');
+            } else {
+                statusLight.classList.remove('on');
+            }
+        }
+
+        // Event listeners
+        inputAToggle.addEventListener('change', () => {
+            inputAStatus.textContent = inputAToggle.checked.toString().toUpperCase();
+            drawCircuit();
+        });
+
+        inputBToggle.addEventListener('change', () => {
+            inputBStatus.textContent = inputBToggle.checked.toString().toUpperCase();
+            drawCircuit();
+        });
+        
+        addNotGateBtn.addEventListener('click', () => {
+            gates.push({ type: 'NOT' });
+            drawCircuit();
+        });
+
+        addAndGateBtn.addEventListener('click', () => {
+            gates.push({ type: 'AND' });
+            drawCircuit();
+        });
+
+        addOrGateBtn.addEventListener('click', () => {
+            gates.push({ type: 'OR' });
+            drawCircuit();
+        });
+
+        addXorGateBtn.addEventListener('click', () => {
+            gates.push({ type: 'XOR' });
+            drawCircuit();
+        });
+        
+        addNandGateBtn.addEventListener('click', () => {
+            gates.push({ type: 'NAND' });
+            drawCircuit();
+        });
+
+        addNorGateBtn.addEventListener('click', () => {
+            gates.push({ type: 'NOR' });
+            drawCircuit();
+        });
+        
+        addXnorGateBtn.addEventListener('click', () => {
+            gates.push({ type: 'XNOR' });
+            drawCircuit();
+        });
+
+        resetCircuitBtn.addEventListener('click', () => {
+            gates = [];
+            inputAToggle.checked = false;
+            inputBToggle.checked = false;
+            inputAStatus.textContent = 'False';
+            inputBStatus.textContent = 'False';
+            drawCircuit();
+        });
+
+        // Set canvas dimensions on load and resize
+        window.addEventListener('resize', () => {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            drawCircuit();
+        });
+
+        // Initial draw
+        window.onload = function () {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            drawCircuit();
+        };                
+
+    </script>
+</body>
+</html>
